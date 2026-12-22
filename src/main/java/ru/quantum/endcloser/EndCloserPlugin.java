@@ -10,7 +10,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerPortalEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -19,7 +18,6 @@ import java.util.List;
 import java.util.Locale;
 
 public final class EndCloserPlugin extends JavaPlugin implements Listener, CommandExecutor, TabCompleter {
-
     private static final String ADMIN_PERMISSION = "endcloser.admin";
     private boolean endClosed;
 
@@ -37,17 +35,12 @@ public final class EndCloserPlugin extends JavaPlugin implements Listener, Comma
         getCommand("endclose").setExecutor(this);
         getCommand("endclose").setTabCompleter(this);
         getServer().getPluginManager().registerEvents(this, this);
-
         getLogger().info("EndCloser enabled. The End is " + (endClosed ? "CLOSED" : "OPEN") + ".");
     }
 
     @Override
     public void onDisable() {
         persistState();
-    }
-
-    public boolean isEndClosed() {
-        return endClosed;
     }
 
     private void setEndClosed(boolean closed) {
@@ -61,38 +54,27 @@ public final class EndCloserPlugin extends JavaPlugin implements Listener, Comma
     }
 
     private boolean isEnteringEnd(PlayerTeleportEvent event) {
-        return event.getTo() != null
-                && event.getTo().getWorld() != null
-                && event.getTo().getWorld().getEnvironment() == World.Environment.THE_END
-                && (event.getFrom().getWorld() == null
-                    || event.getFrom().getWorld().getEnvironment() != World.Environment.THE_END);
+        World from = event.getFrom().getWorld();
+        World to = event.getTo() == null ? null : event.getTo().getWorld();
+        return to != null
+                && to.getEnvironment() == World.Environment.THE_END
+                && (from == null || from.getEnvironment() != World.Environment.THE_END);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerTeleport(PlayerTeleportEvent event) {
-        if (!endClosed || !isEnteringEnd(event)) {
-            return;
-        }
+        if (!endClosed || !isEnteringEnd(event)) return;
 
         event.setCancelled(true);
-        if (event.getPlayer() != null) {
-            sendMessage(event.getPlayer(), "player-blocked");
+        if (event.getPlayer() instanceof Player player) {
+            sendMessage(player, "player-blocked");
         }
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void onPlayerPortal(PlayerPortalEvent event) {
-        // PlayerPortalEvent extends PlayerTeleportEvent. The general teleport handler
-        // above covers portal travel as well as command/plugin teleports.
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onPlayerRespawn(PlayerRespawnEvent event) {
-        if (!endClosed
-                || event.getRespawnLocation().getWorld() == null
-                || event.getRespawnLocation().getWorld().getEnvironment() != World.Environment.THE_END) {
-            return;
-        }
+        World target = event.getRespawnLocation().getWorld();
+        if (!endClosed || target == null || target.getEnvironment() != World.Environment.THE_END) return;
 
         World fallback = getServer().getWorlds().stream()
                 .filter(world -> world.getEnvironment() == World.Environment.NORMAL)
@@ -103,7 +85,7 @@ public final class EndCloserPlugin extends JavaPlugin implements Listener, Comma
             event.setRespawnLocation(fallback.getSpawnLocation());
             sendMessage(event.getPlayer(), "respawn-blocked");
         } else {
-            getLogger().warning("A player would respawn in The End while it is closed, but no normal world is loaded.");
+            getLogger().warning("Cannot redirect a respawn from The End: no normal world is loaded.");
         }
     }
 
@@ -121,20 +103,18 @@ public final class EndCloserPlugin extends JavaPlugin implements Listener, Comma
 
         switch (args[0].toLowerCase(Locale.ROOT)) {
             case "close" -> {
-                if (endClosed) {
-                    sendMessage(sender, "already-closed");
-                    return true;
+                if (endClosed) sendMessage(sender, "already-closed");
+                else {
+                    setEndClosed(true);
+                    sendMessage(sender, "closed");
                 }
-                setEndClosed(true);
-                sendMessage(sender, "closed");
             }
             case "open" -> {
-                if (!endClosed) {
-                    sendMessage(sender, "already-open");
-                    return true;
+                if (!endClosed) sendMessage(sender, "already-open");
+                else {
+                    setEndClosed(false);
+                    sendMessage(sender, "opened");
                 }
-                setEndClosed(false);
-                sendMessage(sender, "opened");
             }
             default -> sendMessage(sender, "usage");
         }
@@ -143,21 +123,16 @@ public final class EndCloserPlugin extends JavaPlugin implements Listener, Comma
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-        if (!sender.hasPermission(ADMIN_PERMISSION)) {
-            return List.of();
-        }
-        if (args.length == 1) {
-            String prefix = args[0].toLowerCase(Locale.ROOT);
-            return List.of("close", "open", "status").stream()
-                    .filter(option -> option.startsWith(prefix))
-                    .toList();
-        }
-        return List.of();
+        if (!sender.hasPermission(ADMIN_PERMISSION) || args.length != 1) return List.of();
+        String prefix = args[0].toLowerCase(Locale.ROOT);
+        return List.of("close", "open", "status").stream()
+                .filter(option -> option.startsWith(prefix))
+                .toList();
     }
 
     private void sendMessage(CommandSender recipient, String key) {
         String prefix = color(getConfig().getString("messages.prefix", "&5&lEndCloser &8» "));
-        String message = color(getConfig().getString("messages." + key, "&cMessage not configured: " + key));
+        String message = color(getConfig().getString("messages." + key, "&cMissing message: " + key));
         recipient.sendMessage(prefix + message);
     }
 

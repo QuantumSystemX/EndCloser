@@ -1,9 +1,7 @@
-# Whether entry to The End is blocked.
 end-closed: false
-
 messages:
   prefix: "&5&lEndCloser &8» "
-  closed: "&cThe End is currently closed."
+  closed: "&cThe End is now closed."
   opened: "&aThe End is now open."
   already-closed: "&eThe End is already closed."
   already-open: "&eThe End is already open."
