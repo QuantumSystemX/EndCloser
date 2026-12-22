@@ -6,7 +6,6 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
-import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -66,9 +65,10 @@ public final class EndCloserPlugin extends JavaPlugin implements Listener, Comma
         if (!endClosed || !isEnteringEnd(event)) return;
 
         event.setCancelled(true);
-        if (event.getPlayer() instanceof Player player) {
-            sendMessage(player, "player-blocked");
-        }
+        event.getPlayer().sendMessage(
+                color(getConfig().getString("messages.prefix", "&5&lEndCloser &8» "))
+                        + color(getConfig().getString("messages.player-blocked", "&cAccess to The End is currently disabled."))
+        );
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
