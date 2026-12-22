@@ -1,0 +1,15 @@
+# Whether entry to The End is blocked.
+end-closed: false
+
+messages:
+  prefix: "&5&lEndCloser &8» "
+  closed: "&cThe End is currently closed."
+  opened: "&aThe End is now open."
+  already-closed: "&eThe End is already closed."
+  already-open: "&eThe End is already open."
+  status-closed: "&cThe End status: CLOSED"
+  status-open: "&aThe End status: OPEN"
+  no-permission: "&cYou do not have permission."
+  usage: "&eUsage: /endclose <close|open|status>"
+  player-blocked: "&cAccess to The End is currently disabled."
+  respawn-blocked: "&cThe End is closed. You were respawned in the main world."
