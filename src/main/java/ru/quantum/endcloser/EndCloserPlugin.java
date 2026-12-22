@@ -9,6 +9,7 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerPortalEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -60,15 +61,20 @@ public final class EndCloserPlugin extends JavaPlugin implements Listener, Comma
                 && (from == null || from.getEnvironment() != World.Environment.THE_END);
     }
 
+    private void blockEntry(PlayerTeleportEvent event) {
+        if (!endClosed || !isEnteringEnd(event)) return;
+        event.setCancelled(true);
+        sendMessage(event.getPlayer(), "player-blocked");
+    }
+
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerTeleport(PlayerTeleportEvent event) {
-        if (!endClosed || !isEnteringEnd(event)) return;
+        blockEntry(event);
+    }
 
-        event.setCancelled(true);
-        event.getPlayer().sendMessage(
-                color(getConfig().getString("messages.prefix", "&5&lEndCloser &8» "))
-                        + color(getConfig().getString("messages.player-blocked", "&cAccess to The End is currently disabled."))
-        );
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onPlayerPortal(PlayerPortalEvent event) {
+        blockEntry(event);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
