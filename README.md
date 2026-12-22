@@ -1,4 +1,4 @@
-# EndCloser
+# EndCloser ᴇɴ
 
 EndCloser is a Paper 1.21.11 plugin for controlling access to The End.
 
@@ -32,7 +32,7 @@ Run `mvn clean package`. The output is `target/EndCloser.jar`.
 
 ---
 
-# EndCloser (Русский)
+# EndCloser ʀᴜ
 
 EndCloser — плагин для Paper 1.21.11, предназначенный для управления доступом в измерение Энда.
 
