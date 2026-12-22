@@ -1,0 +1,17 @@
+name: EndCloser
+version: 1.0.0
+main: ru.quantum.endcloser.EndCloserPlugin
+api-version: '1.21.11'
+description: Controls access to The End.
+author: QuantumSystemX
+
+commands:
+  endclose:
+    description: Manage access to The End.
+    usage: /endclose <close|open|status>
+    permission: endcloser.admin
+
+permissions:
+  endcloser.admin:
+    description: Allows managing EndCloser.
+    default: op
